@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg14
+    container_name: f1_db
+    environment:
+      POSTGRES_USER: f1user
+      POSTGRES_PASSWORD: f1password
+      POSTGRES_DB: f1_telemetry
+    ports:
+      - "5432:5432" 
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db_init:/docker-entrypoint-initdb.d
+
+  collector:
+    build: ./collector
+    container_name: f1_collector
+    depends_on:
+      - timescaledb # Megvárja, amíg az adatbázis elindul
+    environment:
+      - DB_HOST=timescaledb # Itt mondjuk meg neki, hogy a másik konténerhez csatlakozzon!
+
+volumes:
+  pgdata:
