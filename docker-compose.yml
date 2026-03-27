@@ -5,9 +5,9 @@ services:
     image: timescale/timescaledb:latest-pg14
     container_name: f1_db
     environment:
-      POSTGRES_USER: f1user
-      POSTGRES_PASSWORD: f1password
-      POSTGRES_DB: f1_telemetry
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     ports:
       - "5435:5432" 
     volumes:
@@ -18,9 +18,13 @@ services:
     build: ./collector
     container_name: f1_collector
     depends_on:
-      - timescaledb # Megvárja, amíg az adatbázis elindul
+      - timescaledb
     environment:
-      - DB_HOST=timescaledb # Itt mondjuk meg neki, hogy a másik konténerhez csatlakozzon!
+      - DB_HOST=timescaledb
+      - DB_PORT=5435
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
 
 volumes:
   pgdata:
