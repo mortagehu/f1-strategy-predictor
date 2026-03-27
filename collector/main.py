@@ -5,7 +5,7 @@ from datetime import datetime
 
 # Adatbázis kapcsolati adatok (amiket a docker-compose-ban megadtunk)
 DB_HOST = os.getenv("DB_HOST", "localhost") 
-DB_PORT = os.getenv("DB_PORT", "5432") # Vagy 5433, ha azt állítottad be korábban
+DB_PORT = os.getenv("DB_PORT", "5435") # Vagy 5433, ha azt állítottad be korábban
 DB_NAME = os.getenv("DB_NAME", "f1_telemetry")
 DB_USER = os.getenv("DB_USER", "f1user")
 DB_PASS = os.getenv("DB_PASS", "f1password")
@@ -97,16 +97,16 @@ def fetch_and_store_stints(session_key):
     for stint in stints_data:
         try:
             cursor.execute(insert_query, (
-                stint['session_key'],
-                stint['driver_number'],
-                stint['stint_number'],
-                stint['compound', "UNKNOWN"], 
-                stint['tyre_age_at_start' ,0],
-                stint['lap_start', 0]
+                stint.get('session_key'),
+                stint.get('driver_number'),
+                stint.get('stint_number'),
+                stint.get('compound', 'UNKNOWN'),
+                stint.get('tyre_age_at_start', 0),
+                stint.get('lap_start', 0)
             ))
             inserted_count += cursor.rowcount
         except Exception as e:
-            print(f"⚠️ Hiba egy sor beszúrásánál: {e}")
+            print(f"⚠️ Hiba egy stint beszúrásánál: {repr(e)}") # A repr() kiírja a pontos hiba okát
             conn.rollback()
 
 

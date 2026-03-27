@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: f1password
       POSTGRES_DB: f1_telemetry
     ports:
-      - "5432:5432" 
+      - "5435:5432" 
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db_init:/docker-entrypoint-initdb.d
