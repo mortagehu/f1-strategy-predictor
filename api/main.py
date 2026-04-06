@@ -6,10 +6,9 @@ import os
 app = FastAPI(title="F1 Strategy Predictor API", version="1.0")
 
 # Abszolút útvonalak a modellekhez (hogy a Docker és a lokális futtatás is megtalálja)
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL_PATH = os.path.join(BASE_DIR, 'ml_model', 'xgboost_f1_model.pkl')
-COLUMNS_PATH = os.path.join(BASE_DIR, 'ml_model', 'model_columns.pkl')
-
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, 'xgboost_f1_model.pkl')
+COLUMNS_PATH = os.path.join(BASE_DIR, 'model_columns.pkl')
 # Modell betöltése a memóriába induláskor
 try:
     model = joblib.load(MODEL_PATH)

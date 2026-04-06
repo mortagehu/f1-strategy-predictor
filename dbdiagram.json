@@ -1,0 +1,101 @@
+{
+  "author": "Gemini AI",
+  "name": "F1 TimescaleDB Schema",
+  "description": "Formula 1 Session and Telemetry Database",
+  "tables": [
+    {
+      "id": 0,
+      "name": "sessions",
+      "x": 100,
+      "y": 100,
+      "columns": [
+        { "id": 0, "name": "session_key", "type": "INT", "primary": true, "unique": true, "notNull": true },
+        { "id": 1, "name": "circuit_short_name", "type": "VARCHAR(255)", "primary": false, "unique": false, "notNull": false },
+        { "id": 2, "name": "session_type", "type": "VARCHAR(50)", "primary": false, "unique": false, "notNull": false }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "drivers",
+      "x": 450,
+      "y": 100,
+      "columns": [
+        { "id": 3, "name": "session_key", "type": "INT", "primary": true, "unique": false, "notNull": true },
+        { "id": 4, "name": "driver_number", "type": "INT", "primary": true, "unique": false, "notNull": true },
+        { "id": 5, "name": "name_acronym", "type": "VARCHAR(10)", "primary": false, "unique": false, "notNull": false },
+        { "id": 6, "name": "team_name", "type": "VARCHAR(255)", "primary": false, "unique": false, "notNull": false }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "laps",
+      "x": 100,
+      "y": 400,
+      "columns": [
+        { "id": 7, "name": "time", "type": "TIMESTAMP", "primary": false, "unique": false, "notNull": true },
+        { "id": 8, "name": "session_key", "type": "INT", "primary": false, "unique": false, "notNull": false },
+        { "id": 9, "name": "driver_number", "type": "INT", "primary": false, "unique": false, "notNull": false },
+        { "id": 10, "name": "lap_number", "type": "INT", "primary": false, "unique": false, "notNull": false },
+        { "id": 11, "name": "lap_duration", "type": "FLOAT", "primary": false, "unique": false, "notNull": false },
+        { "id": 12, "name": "is_pit_out_lap", "type": "BOOLEAN", "primary": false, "unique": false, "notNull": false }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "stints",
+      "x": 450,
+      "y": 400,
+      "columns": [
+        { "id": 13, "name": "session_key", "type": "INT", "primary": true, "unique": false, "notNull": true },
+        { "id": 14, "name": "driver_number", "type": "INT", "primary": true, "unique": false, "notNull": true },
+        { "id": 15, "name": "stint_number", "type": "INT", "primary": true, "unique": false, "notNull": true },
+        { "id": 16, "name": "compound", "type": "VARCHAR(50)", "primary": false, "unique": false, "notNull": false },
+        { "id": 17, "name": "tyre_age_at_start", "type": "INT", "primary": false, "unique": false, "notNull": false },
+        { "id": 18, "name": "lap_start", "type": "INT", "primary": false, "unique": false, "notNull": false }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": 0,
+      "startTableId": 0,
+      "endTableId": 1,
+      "startColumnId": 0,
+      "endColumnId": 3,
+      "cardinality": "one_to_many",
+      "updateRule": "No Action",
+      "deleteRule": "No Action"
+    },
+    {
+      "id": 1,
+      "startTableId": 0,
+      "endTableId": 2,
+      "startColumnId": 0,
+      "endColumnId": 8,
+      "cardinality": "one_to_many",
+      "updateRule": "No Action",
+      "deleteRule": "No Action"
+    },
+    {
+      "id": 2,
+      "startTableId": 1,
+      "endTableId": 2,
+      "startColumnId": 4,
+      "endColumnId": 9,
+      "cardinality": "one_to_many",
+      "updateRule": "No Action",
+      "deleteRule": "No Action"
+    },
+    {
+      "id": 3,
+      "startTableId": 1,
+      "endTableId": 3,
+      "startColumnId": 4,
+      "endColumnId": 14,
+      "cardinality": "one_to_many",
+      "updateRule": "No Action",
+      "deleteRule": "No Action"
+    }
+  ],
+  "database": "PostgreSQL"
+}
