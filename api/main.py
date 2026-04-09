@@ -1,15 +1,24 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware as CORSIMiddleware
 import pandas as pd
 import joblib
 import os
 
 app = FastAPI(title="F1 Strategy Predictor API", version="1.0")
 
-# Abszolút útvonalak a modellekhez (hogy a Docker és a lokális futtatás is megtalálja)
+app.add_middleware(
+    CORSIMiddleware,
+    allow_origins=["*"],  
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, 'xgboost_f1_model.pkl')
 COLUMNS_PATH = os.path.join(BASE_DIR, 'model_columns.pkl')
-# Modell betöltése a memóriába induláskor
+
 try:
     model = joblib.load(MODEL_PATH)
     model_columns = joblib.load(COLUMNS_PATH)
@@ -30,22 +39,21 @@ def predict_lap_time(tire_age: int, compound: str):
 
     compound_upper = compound.upper()
 
-    # 1. Létrehozunk egy üres adatsort csupa 0-val, pont olyan oszlopokkal, amit a modell vár
+    
     input_data = pd.DataFrame(0, index=[0], columns=model_columns)
 
-    # 2. Beállítjuk a gumi korát
+   
     input_data['current_tire_age'] = tire_age
 
-    # 3. Beállítjuk a gumi típusát (One-Hot Encoding manuálisan)
-    # Ha "SOFT"-ot kérünk, akkor a "compound_SOFT" oszlopot 1-re állítjuk
+   
     compound_col = f'compound_{compound_upper}'
     if compound_col in input_data.columns:
         input_data[compound_col] = 1
     elif compound_upper not in ['SOFT', 'MEDIUM', 'HARD', 'INTERMEDIATE', 'WET']:
-        # Ha valami hülyeséget ír be a felhasználó (pl. "KOCKÁS")
+       
         raise HTTPException(status_code=400, detail="Ismeretlen gumitípus!")
 
-    # 4. Predikció! Ráküldjük a modellt
+   
     prediction = model.predict(input_data)[0]
 
     return {

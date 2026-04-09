@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Titillium+Web:wght@400;700&display=swap');
+
+body {
+  background-color: #0a0a0a; /* Még sötétebb, aszfalt szín */
+  color: #ffffff;
+  font-family: 'Titillium Web', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  /* Finom karbonmintás háttér hatás */
+  background-image: radial-gradient(#1f1f1f 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dashboard-container {
+  background-color: #141414;
+  border-top: 5px solid #EF1A2D; /* HIVATALOS FERRARI PIROS */
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 15px 35px rgba(239, 26, 45, 0.15); /* Finom piros aura */
+  width: 400px;
+  border-bottom: 2px solid #FFF200; /* Ferrari Sárga akcentus */
+}
+
+h1 {
+  text-transform: uppercase;
+  font-size: 1.5rem;
+  margin-top: 0;
+  letter-spacing: 2px;
+  color: #ffffff;
+  border-left: 4px solid #EF1A2D;
+  padding-left: 10px;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  font-size: 0.9rem;
+  color: #aaaaaa;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  background-color: #222;
+  border: 1px solid #444;
+  color: #fff;
+  border-radius: 4px;
+  font-family: 'Titillium Web', sans-serif;
+  font-size: 1rem;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #EF1A2D;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background-color: #EF1A2D; /* Ferrari Piros */
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background-color: #cc1525;
+  box-shadow: 0 0 15px rgba(239, 26, 45, 0.5);
+}
+
+.result-box {
+  margin-top: 25px;
+  padding: 20px;
+  background-color: #000;
+  border-radius: 4px;
+  text-align: center;
+  border: 1px solid #333;
+}
+
+.lap-time {
+  font-family: 'Fira Code', monospace;
+  font-size: 3.5rem;
+  font-weight: bold;
+  color: #FFF200; /* Scuderia Sárga eredmény! */
+  margin: 0;
+  text-shadow: 0 0 10px rgba(255, 242, 0, 0.3);
+}
