@@ -1,20 +1,20 @@
 import requests
 import os
 import psycopg2
+import time
 from datetime import datetime
 
-# Adatbázis kapcsolati adatok (amiket a docker-compose-ban megadtunk)
+
 DB_HOST = os.getenv("DB_HOST", "localhost") 
-DB_PORT = os.getenv("DB_PORT", "5435") # Vagy 5433, ha azt állítottad be korábban
+DB_PORT = os.getenv("DB_PORT", "5435") 
 DB_NAME = os.getenv("DB_NAME", "f1_telemetry")
 DB_USER = os.getenv("DB_USER", "f1user")
 DB_PASS = os.getenv("DB_PASS", "f1password")
 
-# OpenF1 API alap URL
+
 BASE_URL = "https://api.openf1.org/v1"
 
 def get_db_connection():
-    """Létrehozza a kapcsolatot a PostgreSQL adatbázissal."""
     conn = psycopg2.connect(
         host=DB_HOST,
         port=DB_PORT,
@@ -25,10 +25,10 @@ def get_db_connection():
     return conn
 
 def fetch_and_store_laps(session_key):
-    """Lekéri a köridőket egy adott futamhoz és elmenti a DB-be."""
+    
     print(f"🔄 Köridők letöltése a {session_key} azonosítójú futamhoz...")
     
-    # API hívás
+   
     response = requests.get(f"{BASE_URL}/laps?session_key={session_key}")
     
     if response.status_code != 200:
@@ -38,11 +38,11 @@ def fetch_and_store_laps(session_key):
     laps_data = response.json()
     print(f"✅ {len(laps_data)} db köradat sikeresen letöltve. Mentés az adatbázisba...")
 
-    # Csatlakozás az adatbázishoz
+    
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Adatok beillesztése (Insert)
+   
     insert_query = """
         INSERT INTO laps (time, session_key, driver_number, lap_number, lap_duration, is_pit_out_lap)
         VALUES (%s, %s, %s, %s, %s, %s)
@@ -50,23 +50,22 @@ def fetch_and_store_laps(session_key):
 
     inserted_count = 0
     for lap in laps_data:
-        # Csak azokat a köröket mentjük, amiknek van mérhető ideje (lap_duration) és kezdési ideje
+       
         if lap.get('lap_duration') is not None and lap.get('date_start') is not None:
             try:
                 cursor.execute(insert_query, (
-                    lap['date_start'],     # Ez lesz az időbélyeg (time)
+                    lap['date_start'],     
                     lap['session_key'],
                     lap['driver_number'],
                     lap['lap_number'],
                     lap['lap_duration'],
-                    lap.get('is_pit_out_lap', False) # Ha nincs megadva, legyen False
+                    lap.get('is_pit_out_lap', False) 
                 ))
                 inserted_count += 1
             except Exception as e:
                 print(f"⚠️ Hiba egy sor beszúrásánál: {e}")
-                conn.rollback() # Ha hiba van, visszavonjuk a tranzakciót az adott sornál
+                conn.rollback() 
 
-    # Változások mentése és kapcsolat lezárása
     conn.commit()
     cursor.close()
     conn.close()
@@ -74,7 +73,7 @@ def fetch_and_store_laps(session_key):
     print(f"🚀 Sikeresen elmentve {inserted_count} db köridő az adatbázisba!")
 
 def fetch_and_store_stints(session_key):
-    """Lekér a stinteket egy adott futamhoz és elmenti a DB-be."""
+  
     print(f"🔄 Stintek letöltése a {session_key} azonosítójú futamhoz...")
 
     response = requests.get(f"{BASE_URL}/stints?session_key={session_key}")
@@ -106,7 +105,7 @@ def fetch_and_store_stints(session_key):
             ))
             inserted_count += cursor.rowcount
         except Exception as e:
-            print(f"⚠️ Hiba egy stint beszúrásánál: {repr(e)}") # A repr() kiírja a pontos hiba okát
+            print(f"⚠️ Hiba egy stint beszúrásánál: {repr(e)}") 
             conn.rollback()
 
 
@@ -117,12 +116,39 @@ def fetch_and_store_stints(session_key):
     print(f"🚀 Sikeresen elmentve {inserted_count} db etap az adatbázisba!")
 
 
-if __name__ == "__main__":
-    # 9158 = 2023 Abu Dhabi Grand Prix (Race)
-    # Ez egy jó teszt futam, mert biztosan tele van adatokkal.
-    TEST_SESSION_KEY = 9158 
+def fetch_sessions_for_year(year):
     
-    print("🏁 F1 Collector Service Elindult!")
-    fetch_and_store_laps(TEST_SESSION_KEY)
-    fetch_and_store_stints(TEST_SESSION_KEY)
-    print("🏁 F1 Collector Service Leállt.")
+    print(f"\n📅 {year}-es futamok keresése az OpenF1 rendszerében...")
+    response = requests.get(f"{BASE_URL}/sessions?year={year}&session_name=Race")
+    
+    if response.status_code == 200:
+        return response.json()
+    else:
+        print(f"❌ Hiba a {year}-es futamok lekérésekor: {response.status_code}")
+        return []
+
+if __name__ == "__main__":
+    print("🏁 F1 Collector Service Elindult! Adatgyűjtés megkezdése...")
+    
+   
+    years_to_fetch = [2025]
+    
+    for year in years_to_fetch:
+        sessions = fetch_sessions_for_year(year)
+        
+        for session in sessions:
+            session_key = session['session_key']
+            country = session.get('country_name', 'Ismeretlen pálya')
+            
+            print(f"\n=======================================================")
+            print(f"🏎️  Feldolgozás: {year} - {country} (Session Key: {session_key})")
+            print(f"=======================================================")
+            
+            fetch_and_store_laps(session_key)
+            fetch_and_store_stints(session_key)
+            
+            # UDVARIASSÁGI SZÜNET: Várunk 3 másodpercet a következő futam előtt, hogy ne tiltson le az API
+            print("⏳ Szünet a szerver kímélése érdekében...")
+            time.sleep(3) 
+
+    print("\n🏁 F1 Collector Service Leállt. Minden történelmi adat a helyén!")
