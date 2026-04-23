@@ -23,11 +23,11 @@ function App() {
       await fetch(`${localUrl}?tire_age=1&compound=SOFT`, { signal: controller.signal });
       clearTimeout(id);
       
-      console.log("🚀 LOKÁLIS API használata (Gyorsabb válaszidő)!");
+      console.log("🚀 LOCAL");
       return localUrl;
     } catch (error) {
       
-      console.log("☁️ AZURE API használata (A lokális Docker nem fut)!");
+      console.log("☁️ AZURE");
       return azureUrl;
     }
   };
@@ -55,7 +55,7 @@ function App() {
 
     for (let lap = 1; lap <= 40; lap++) {
       promises.push((async () => {
-        // Mindenhova beillesztjük az 'activeApiUrl'-t
+       
         const stayOutTime = await fetchPrediction(activeApiUrl, lap, startCompound)
 
         let strategyTime
